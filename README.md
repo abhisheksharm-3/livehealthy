@@ -40,14 +40,14 @@ npm run export-model   # needs uv; pins scikit-learn 1.2.2
 npm test
 ```
 
-## Accuracy, measured honestly
+## Accuracy
 
 | Method | Correct on 212 held-out rows |
 | --- | --- |
 | This model | 206 (97.2%) |
 | BMI cutoffs alone (WHO bands, overweight split at 27.5) | 196 (92.5%) |
 
-Earlier versions of this README and site said 95% and 99%. The 99% figure scored the model on rows it had trained on. All six of the model's misses are one category away from the right answer.
+All six of the model's misses are one category away from the right answer.
 
 77% of the survey rows were generated with SMOTE to balance the categories, and the categories were assigned mostly from BMI. The result is a screening estimate from survey data, not a diagnosis.
 
