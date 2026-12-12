@@ -27,7 +27,7 @@ npm test           # parity and advice tests
 npm run build      # type check, then a static site in dist/
 ```
 
-Node 22.23 or newer. The site is static files, so `dist/` can go on any host; `vercel.json` turns on clean URLs for Vercel.
+Node 22.23 or newer. The site is static files, so `dist/` can go on any host. On Vercel, `vercel.json` turns on clean URLs and sends the old `/analyse`, `/about` and `/stats` routes to their new pages with 301s.
 
 ## How the model gets to the browser
 
