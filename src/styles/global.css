@@ -1,0 +1,263 @@
+/**
+ * Design tokens, base type and the few shared patterns of LiveHealthy. DESIGN.md is the source of every value.
+ */
+
+:root {
+  color-scheme: dark light;
+  --bg: #0b1a3d;
+  --card: #12244f;
+  --raised: #1a2d5c;
+  --ink: #eaf0ff;
+  --ink-2: #a9b8dc;
+  --mute: #8fa0c8;
+  --line: rgb(234 240 255 / 0.12);
+  --grid: rgb(234 240 255 / 0.06);
+  --accent: #ffb38a;
+  --mark: rgb(255 179 138 / 0.42);
+  --on-ink: #0b1a3d;
+  --dot: #9cc0ff;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --header: 72px;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #eef2fa;
+    --card: #f8faff;
+    --raised: #e1e8f5;
+    --ink: #0b1a3d;
+    --ink-2: #34466f;
+    --mute: #56658a;
+    --line: rgb(11 26 61 / 0.12);
+    --grid: rgb(11 26 61 / 0.07);
+    --accent: #b8532a;
+    --mark: rgb(255 160 110 / 0.45);
+    --on-ink: #eef2fa;
+    --dot: #1f4fa8;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 16px/1.55 var(--font-text);
+  -webkit-font-smoothing: antialiased;
+  touch-action: manipulation;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+h1,
+h2,
+.display {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+a {
+  color: inherit;
+}
+
+a:hover {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+.figure {
+  font-family: var(--font-figures);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.wrap {
+  width: 100%;
+  padding-inline: clamp(20px, 5vw, 96px);
+}
+
+.scan {
+  background-image: repeating-linear-gradient(0deg, var(--grid) 0 1px, transparent 1px 4px);
+}
+
+.hl {
+  background: linear-gradient(transparent 58%, var(--mark) 58%, var(--mark) 90%, transparent 90%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 0 22px;
+  border-radius: 24px;
+  border: 1px solid transparent;
+  font: 500 16px/1 var(--font-text);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease), color 150ms var(--ease), transform 120ms var(--ease);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-primary {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.btn-primary:hover {
+  color: var(--on-ink);
+  background: color-mix(in srgb, var(--ink) 88%, var(--accent));
+}
+
+.btn-secondary {
+  background: var(--raised);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.btn-quiet {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--ink-2);
+}
+
+.btn-small {
+  height: 32px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -48px;
+  z-index: 10;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--on-ink);
+  transition: transform 150ms var(--ease);
+}
+
+.skip-link:focus {
+  transform: translateY(64px);
+}
+
+@keyframes lh-in-next {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+
+@keyframes lh-in-back {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+}
+
+@keyframes lh-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes lh-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
+@keyframes lh-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes lh-tray {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  :root {
+    --bg: #fff;
+    --card: #fff;
+    --raised: #eef1f6;
+    --ink: #111;
+    --ink-2: #333;
+    --mute: #555;
+    --line: #ccc;
+    --grid: transparent;
+    --dot: #1f4fa8;
+    --accent: #b8532a;
+    --mark: #ffd7c2;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}

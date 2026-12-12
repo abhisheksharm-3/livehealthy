@@ -1,0 +1,982 @@
+---
+/**
+ * The check: 16 questions in five steps, then the result on the same page, scored in the browser.
+ */
+import SurveyChart from '../components/SurveyChart.astro';
+import Base from '../layouts/Base.astro';
+
+const steps = ['Your body', 'Eating', 'Habits', 'Movement', 'Family'];
+type Option = readonly [value: string, label: string];
+const yesNo: Option[] = [['no', 'No'], ['yes', 'Yes']];
+const frequency: Option[] = [['never', 'Never'], ['sometimes', 'Sometimes'], ['often', 'Often'], ['always', 'Always']];
+const questions: Record<number, { name: string; label: string; options: Option[] }[]> = {
+  0: [{ name: 'sex', label: 'Sex', options: [['female', 'Female'], ['male', 'Male']] }],
+  1: [
+    { name: 'highCalorieOften', label: 'High-calorie food often', options: yesNo },
+    { name: 'vegetables', label: 'Vegetables with meals', options: [['never', 'Never'], ['sometimes', 'Sometimes'], ['always', 'Always']] },
+    { name: 'snacks', label: 'Snacks between meals', options: frequency },
+  ],
+  2: [
+    { name: 'alcohol', label: 'Alcohol', options: [['never', 'Never'], ['sometimes', 'Sometimes'], ['often', 'Often'], ['always', 'Almost daily']] },
+    { name: 'smokes', label: 'Smoking', options: yesNo },
+    { name: 'countsCalories', label: 'Count calories', options: yesNo },
+  ],
+  3: [{ name: 'transport', label: 'Usual way around', options: [['car', 'Car'], ['motorbike', 'Motorbike'], ['bike', 'Bike'], ['public', 'Public transport'], ['walking', 'Walking']] }],
+  4: [{ name: 'familyOverweight', label: 'Overweight in close family', options: yesNo }],
+};
+const dials: Record<number, { name: string; label: string; min: number; max: number; step: number; value: number; unit: string; tick: number; decimals?: number }[]> = {
+  0: [
+    { name: 'age', label: 'Age', min: 14, max: 61, step: 1, value: 30, unit: 'years', tick: 5 },
+    { name: 'heightCm', label: 'Height', min: 140, max: 200, step: 1, value: 170, unit: 'cm', tick: 10 },
+    { name: 'weightKg', label: 'Weight', min: 35, max: 180, step: 1, value: 70, unit: 'kg', tick: 10 },
+  ],
+  1: [
+    { name: 'mealsPerDay', label: 'Main meals', min: 1, max: 4, step: 1, value: 3, unit: 'meals a day', tick: 1 },
+    { name: 'waterLitres', label: 'Water', min: 0.5, max: 3.5, step: 0.5, value: 1.5, unit: 'litres a day', tick: 0.5, decimals: 1 },
+  ],
+  3: [
+    { name: 'exerciseDaysPerWeek', label: 'Exercise', min: 0, max: 7, step: 1, value: 2, unit: 'days a week', tick: 1 },
+    { name: 'screenHoursPerDay', label: 'Screen time', min: 0, max: 12, step: 1, value: 3, unit: 'hours a day', tick: 2 },
+  ],
+};
+const weights = [
+  ['Weight', 40.3],
+  ['Vegetables', 9.7],
+  ['Height', 8.3],
+  ['Age', 8.1],
+  ['Sex', 6.5],
+] as const;
+---
+
+<Base
+  title="Your check · LiveHealthy"
+  description="16 questions in five short steps. The model runs in your browser and nothing you answer is sent anywhere."
+  current="check"
+>
+  <div class="scan band" id="check">
+    <div class="wrap check">
+      <ol class="progress no-print" aria-label="Steps">
+        {
+          steps.map((name, i) => (
+            <li>
+              <button type="button" data-goto={i} data-state={i === 0 ? 'current' : 'todo'}>
+                <span class="bar" />
+                {name}
+              </button>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="layout">
+        <div class="meta">
+          <p class="quiet">Step <span data-step-no>1</span> of 5</p>
+          <h1 data-step-title>Your body</h1>
+          <p class="hint" data-step-hint>Drag a dial, use the arrow keys, or tap Type it for an exact number. Height and weight matter most to the model.</p>
+          <div class="bmi-card" aria-live="polite">
+            <div class="bmi-row"><span>Your BMI so far</span><span class="figure bmi" data-bmi>24.2</span></div>
+            <div class="track" aria-hidden="true"><span class="marker-run" data-bmi-marker><span class="marker" /></span></div>
+            <div class="scale figure" aria-hidden="true">
+              {[18.5, 25, 30, 35, 40].map((v) => <span style={`left:${(((v - 15) / 30) * 100).toFixed(1)}%`}>{v}</span>)}
+            </div>
+            <p class="quiet">BMI alone gets 92.5% of people right. Your other answers settle it for people near a line. Nothing leaves this tab.</p>
+          </div>
+        </div>
+
+        <form id="check-form" class="panel" novalidate>
+          {
+            steps.map((name, i) => (
+              <fieldset data-step={i} hidden={i !== 0} data-enter="next">
+                <legend class="visually-hidden">{name}</legend>
+                {dials[i] && (
+                  <div class="dials" style={`--n:${dials[i]!.length}`}>
+                    {dials[i]!.map((d) => (
+                      <lh-dial name={d.name} label={d.label} min={d.min} max={d.max} step={d.step} value={d.value} unit={d.unit} tick-every={d.tick} decimals={d.decimals ?? 0} />
+                    ))}
+                  </div>
+                )}
+                <div class="questions">
+                  {(questions[i] ?? []).map((q) => (
+                    <div class="qrow" role="radiogroup" aria-labelledby={`q-${q.name}`}>
+                      <span class="qlabel display" id={`q-${q.name}`}>{q.label}</span>
+                      <span class="opts">
+                        {q.options.map(([value, label]) => (
+                          <label class="opt">
+                            <input type="radio" name={q.name} value={value} required />
+                            <span>{label}</span>
+                          </label>
+                        ))}
+                      </span>
+                      <span class="missing" role="alert">Pick one to continue</span>
+                    </div>
+                  ))}
+                </div>
+                {i === 4 && <p class="quiet ready">That’s all 16. The model reads them in this tab and your result opens next.</p>}
+              </fieldset>
+            ))
+          }
+          <div class="nav">
+            <button type="button" class="btn btn-quiet" data-back hidden>Back</button>
+            <button type="button" class="btn btn-primary" data-next>Next: Eating</button>
+            <button type="submit" class="btn btn-primary" data-submit hidden>See my result</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <section id="result" hidden aria-labelledby="result-title">
+    <div class="scan band">
+      <div class="wrap verdict">
+        <div class="verdict-copy">
+          <p class="quiet" data-when>Your result</p>
+          <h1 id="result-title" tabindex="-1"><span class="hl" data-category>Result</span></h1>
+          <p class="lede" data-meaning></p>
+          <div class="actions no-print">
+            <button type="button" class="btn btn-primary" data-print>Save as PDF</button>
+            <button type="button" class="btn btn-secondary" data-open-why>Why this result</button>
+            <button type="button" class="btn btn-quiet" data-change>Change answers</button>
+          </div>
+        </div>
+        <svg class="gauge" viewBox="0 0 680 360" role="img" data-gauge></svg>
+      </div>
+    </div>
+
+    <div class="wrap levers">
+      <div class="split-head">
+        <h2>What would move your result</h2>
+        <p data-levers-intro></p>
+      </div>
+      <div class="lever-now" data-levers-today>
+        <span class="lever-title">Your answers today</span>
+        <span data-strip-now></span>
+        <span class="lever-delta"><span class="figure" data-now-count>0</span> lighter today</span>
+      </div>
+      <ol data-levers></ol>
+      <div class="caveats">
+        <p>The model learned patterns from survey answers, not cause and effect. Read these as directions, not promises.</p>
+        <p>A doctor can check what a survey can’t: waist size, blood pressure and blood tests.</p>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <details class="answers">
+        <summary>Your 16 answers <span class="quiet">Show</span></summary>
+        <dl data-answers></dl>
+      </details>
+    </div>
+  </section>
+
+  <section id="history" class="wrap history no-print" hidden aria-labelledby="history-title">
+    <div class="history-head">
+      <h2 id="history-title">Earlier checks on this device</h2>
+      <button type="button" class="btn btn-quiet btn-small" data-clear>Clear history</button>
+    </div>
+    <ol data-history></ol>
+    <p class="undo" data-undo hidden role="status">History cleared. <button type="button" class="btn btn-quiet btn-small">Undo</button></p>
+  </section>
+
+  <dialog id="why" aria-labelledby="why-title">
+    <div class="tray-head">
+      <h2 id="why-title">Why the model said this</h2>
+      <button type="button" class="close" data-close aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </div>
+    <div class="tray-body">
+      <SurveyChart mode="points" label="Your height and weight among 2,111 survey answers">
+        <g data-you>
+          <circle r="11" class="you-ring" />
+          <circle r="5" class="you-dot" />
+          <text x="18" y="-14" class="you-label" data-you-label>You</text>
+        </g>
+      </SurveyChart>
+      <div class="tray-copy">
+        <p data-why-text></p>
+        <div class="weights">
+          <span>What the forest weighs most, across every check</span>
+          {
+            weights.map(([name, v]) => (
+              <div class="weight">
+                <span>{name}</span>
+                <span class="w-track"><span style={`width:${((v / 40.3) * 100).toFixed(1)}%`} /></span>
+                <span class="figure">{Math.round(v)}%</span>
+              </div>
+            ))
+          }
+        </div>
+        <a href="/model">How the model works</a>
+      </div>
+    </div>
+  </dialog>
+</Base>
+
+<script>
+  import '../scripts/check';
+</script>
+
+<style is:global>
+  lh-dial {
+    width: min(196px, 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  lh-dial .dial-label {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 24px;
+    line-height: 1.1;
+  }
+  lh-dial .dial {
+    width: 100%;
+    max-width: 176px;
+    height: auto;
+    aspect-ratio: 1;
+    touch-action: none;
+    cursor: grab;
+    border-radius: 50%;
+  }
+  lh-dial .dial:active {
+    cursor: grabbing;
+  }
+  lh-dial .dial-track,
+  lh-dial .dial-fill {
+    fill: none;
+    stroke-width: 10;
+    stroke-linecap: round;
+  }
+  lh-dial .dial-track {
+    stroke: var(--raised);
+  }
+  lh-dial .dial-fill {
+    stroke: var(--dot);
+  }
+  lh-dial .dial-ticks line {
+    stroke: var(--line);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    transition: stroke 150ms var(--ease);
+  }
+  lh-dial .dial-ticks line.on {
+    stroke: var(--dot);
+  }
+  lh-dial .dial-knob {
+    fill: var(--ink);
+    stroke: var(--bg);
+    stroke-width: 3;
+  }
+  lh-dial .dial-value {
+    fill: var(--ink);
+    font: 500 38px var(--font-figures);
+  }
+  lh-dial .dial-unit {
+    fill: var(--mute);
+    font: 400 13px var(--font-text);
+  }
+  lh-dial .dial-type {
+    height: 32px;
+    padding: 0 12px;
+    background: none;
+    border: 0;
+    color: var(--ink-2);
+    font: 500 13px var(--font-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  lh-dial .dial-exact {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--mute);
+  }
+  lh-dial input {
+    height: 40px;
+    width: 96px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font: 500 16px var(--font-figures);
+  }
+  #result .gauge .band {
+    fill: none;
+    stroke: var(--raised);
+    stroke-width: 10;
+    stroke-linecap: round;
+  }
+  #result .gauge .band.mine {
+    stroke: var(--accent);
+  }
+  #result .gauge .label {
+    fill: var(--mute);
+    font: 400 12px var(--font-text);
+  }
+  #result .gauge .label.mine {
+    fill: var(--ink);
+    font-weight: 600;
+  }
+  #result .gauge .vote {
+    fill: var(--dot);
+    animation: lh-drop 420ms var(--ease) both;
+  }
+  #result .gauge .vote.mine {
+    fill: var(--accent);
+  }
+  #result .gauge .needle {
+    stroke: var(--accent);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  #result .gauge .hub {
+    fill: var(--bg);
+    stroke: var(--accent);
+    stroke-width: 3;
+  }
+  .strip {
+    display: flex;
+    gap: 2px;
+    height: 14px;
+  }
+  .strip > span {
+    border-radius: 3px;
+    background: var(--dot);
+    opacity: 0.35;
+  }
+  .strip > span.alt {
+    opacity: 0.6;
+  }
+  .strip > span.mine {
+    background: var(--accent);
+    opacity: 1;
+  }
+</style>
+
+<style>
+  .band {
+  }
+  .check {
+    padding-block: 40px 96px;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+  .progress {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .progress button {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 0;
+    background: none;
+    border: 0;
+    text-align: left;
+    cursor: pointer;
+    font: 400 14px var(--font-text);
+    color: var(--mute);
+  }
+  .progress .bar {
+    display: block;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--raised);
+    transition: background-color 300ms var(--ease);
+  }
+  .progress [data-state='done'] {
+    color: var(--ink-2);
+  }
+  .progress [data-state='current'] {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .progress [data-state='done'] .bar,
+  .progress [data-state='current'] .bar {
+    background: var(--dot);
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 48px;
+    align-items: stretch;
+  }
+  .meta {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  h1 {
+    font-size: clamp(44px, 5vw, 60px);
+    line-height: 1;
+  }
+  .hint {
+    color: var(--ink-2);
+    line-height: 25px;
+  }
+  .quiet {
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--mute);
+  }
+  .bmi-card {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+    border-radius: 16px;
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+  .bmi-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .bmi {
+    font-size: 32px;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .track {
+    position: relative;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--raised);
+  }
+  .marker-run {
+    position: absolute;
+    inset: 0;
+    transition: transform 300ms var(--ease);
+  }
+  .marker {
+    position: absolute;
+    top: -4px;
+    left: -8px;
+    width: 16px;
+    height: 16px;
+    border-radius: 8px;
+    border: 1.5px solid var(--accent);
+    background: var(--card);
+    box-shadow: inset 0 0 0 3px var(--card), inset 0 0 0 8px var(--accent);
+  }
+  .scale {
+    position: relative;
+    height: 16px;
+    font-size: 11px;
+    color: var(--mute);
+  }
+  .scale span {
+    position: absolute;
+    transform: translateX(-50%);
+  }
+  .panel {
+    min-height: 560px;
+    padding: 36px 40px 32px;
+    border-radius: 20px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    min-width: 0;
+  }
+  fieldset[data-enter='next'] {
+    animation: lh-in-next 320ms var(--ease) both;
+  }
+  fieldset[data-enter='back'] {
+    animation: lh-in-back 320ms var(--ease) both;
+  }
+  .dials {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    justify-items: center;
+    gap: 16px;
+  }
+  .qrow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 24px;
+    align-items: center;
+    padding-block: 18px;
+    border-top: 1px solid var(--line);
+  }
+  .qrow:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  .qlabel {
+    font-size: 24px;
+    line-height: 1.15;
+  }
+  .opts {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .opt {
+    position: relative;
+    display: inline-flex;
+  }
+  .opt input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .opt span {
+    height: 44px;
+    padding: 0 18px;
+    display: inline-flex;
+    align-items: center;
+    border-radius: 22px;
+    border: 1px solid var(--line);
+    color: var(--ink-2);
+    font-size: 15px;
+    transition: background-color 150ms var(--ease), color 150ms var(--ease);
+  }
+  .opt:hover span {
+    color: var(--ink);
+  }
+  .opt input:checked + span {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--on-ink);
+    font-weight: 500;
+  }
+  .opt input:focus-visible + span {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .missing {
+    display: none;
+    grid-column: 1 / -1;
+    justify-self: end;
+    font-size: 13px;
+    color: var(--accent);
+  }
+  .qrow[data-missing] .missing {
+    display: block;
+  }
+  .qrow[data-missing] .opt span {
+    border-color: var(--accent);
+  }
+  .nav {
+    margin-top: auto;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .nav [data-next],
+  .nav [data-submit] {
+    margin-left: auto;
+  }
+
+  .verdict {
+    padding-block: 56px 64px;
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+    gap: 48px;
+    align-items: center;
+  }
+  .verdict-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .verdict h1 {
+    font-size: clamp(48px, 6vw, 72px);
+    outline: none;
+  }
+  .lede {
+    font-size: 18px;
+    line-height: 28px;
+    color: var(--ink-2);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .gauge {
+    width: 100%;
+    height: auto;
+  }
+  .levers {
+    padding-block: 96px 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+  .split-head {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 56px;
+    align-items: end;
+  }
+  h2 {
+    font-size: clamp(36px, 4.4vw, 52px);
+    line-height: 1.05;
+  }
+  .split-head p {
+    font-size: 17px;
+    line-height: 27px;
+    color: var(--ink-2);
+  }
+  .lever-now,
+  .levers :global(ol li) {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 6fr) 120px;
+    gap: 24px;
+    align-items: center;
+    padding-block: 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  .lever-now {
+    border-top: 1px solid var(--line);
+  }
+  .lever-now .lever-title {
+    font-weight: 600;
+  }
+  .levers ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .levers :global(.lever-title) {
+    display: block;
+    font-size: 16px;
+  }
+  .levers :global(.lever-today) {
+    display: block;
+    font-size: 13px;
+    color: var(--mute);
+  }
+  .levers :global(.lever-bar) {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .levers :global(.lever-note) {
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .levers :global(.lever-delta) {
+    text-align: right;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .levers :global(.lever-delta .figure) {
+    color: var(--ink);
+  }
+  .caveats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 56px;
+    font-size: 15px;
+    line-height: 23px;
+    color: var(--ink-2);
+  }
+  .answers {
+    border-block: 1px solid var(--line);
+    margin-bottom: 48px;
+  }
+  .answers summary {
+    height: 72px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 18px;
+    font-weight: 500;
+    cursor: pointer;
+    list-style: none;
+  }
+  .answers summary::-webkit-details-marker {
+    display: none;
+  }
+  .answers :global(dl) {
+    margin: 0 0 32px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 56px;
+    font-size: 15px;
+  }
+  .answers :global(dl div) {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .answers :global(dt) {
+    color: var(--ink-2);
+  }
+  .answers :global(dd) {
+    margin: 0;
+    text-transform: capitalize;
+  }
+
+  .history {
+    padding-block: 32px 96px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .history-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .history h2 {
+    font: 500 18px var(--font-text);
+    letter-spacing: 0;
+  }
+  .history ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .history :global(li) {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr) 220px 90px;
+    gap: 24px;
+    align-items: center;
+    min-height: 56px;
+    border-top: 1px solid var(--line);
+    font-size: 15px;
+  }
+  .history :global(.when) {
+    font-size: 13px;
+    color: var(--mute);
+  }
+  .history :global(.name) {
+    color: var(--ink-2);
+  }
+  .history :global(.name.latest) {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .history :global(.scale) {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 3px;
+    align-items: center;
+  }
+  .history :global(.scale span) {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--raised);
+  }
+  .history :global(.scale span.on) {
+    height: 10px;
+    border-radius: 5px;
+    background: var(--ink-2);
+  }
+  .history :global(.scale span.on.latest) {
+    background: var(--accent);
+  }
+  .history :global(.bmi) {
+    text-align: right;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .undo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+
+  #why {
+    width: min(1120px, calc(100% - 32px));
+    max-width: none;
+    max-height: 86dvh;
+    margin: auto auto 0;
+    padding: 32px 40px 40px;
+    border: 1px solid var(--line);
+    border-bottom: 0;
+    border-radius: 24px 24px 0 0;
+    background: var(--card);
+    color: var(--ink);
+    overscroll-behavior: contain;
+  }
+  #why[open] {
+    animation: lh-tray 420ms var(--ease) both;
+  }
+  #why::backdrop {
+    background: rgb(4 10 26 / 0.62);
+    animation: lh-fade 240ms var(--ease) both;
+  }
+  .tray-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .tray-head h2 {
+    font-size: 40px;
+  }
+  .close {
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+    border: 1px solid var(--line);
+    background: var(--raised);
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .tray-body {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 40px;
+    align-items: start;
+  }
+  .tray-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    font-size: 17px;
+    line-height: 27px;
+  }
+  .weights {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .weights > span {
+    font-weight: 500;
+  }
+  .weight {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr) 44px;
+    gap: 12px;
+    align-items: center;
+    color: var(--ink-2);
+  }
+  .weight .figure {
+    text-align: right;
+    font-size: 12px;
+    color: var(--mute);
+  }
+  .w-track {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--raised);
+  }
+  .w-track span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--dot);
+  }
+  .you-ring {
+    fill: var(--card);
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+  .you-dot {
+    fill: var(--accent);
+  }
+  .you-label {
+    fill: var(--ink);
+    font: 600 14px var(--font-text);
+  }
+
+  @media (max-width: 860px) {
+    .layout,
+    .verdict,
+    .split-head,
+    .caveats,
+    .tray-body,
+    .answers :global(dl) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .layout {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .meta {
+      display: contents;
+    }
+    .bmi-card {
+      order: 2;
+      margin-top: 0;
+    }
+    .panel {
+      order: 1;
+      min-height: 0;
+      padding: 24px 20px;
+    }
+    .dials {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .qrow {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .opts {
+      justify-content: flex-start;
+    }
+    .progress button {
+      font-size: 0;
+      gap: 0;
+    }
+    .lever-now,
+    .levers :global(ol li),
+    .history :global(li) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
+    .levers :global(.lever-delta),
+    .history :global(.bmi) {
+      text-align: left;
+    }
+    #why {
+      padding: 24px 20px;
+    }
+  }
+
+  @media print {
+    #check,
+    .actions {
+      display: none !important;
+    }
+    #result {
+      display: block !important;
+    }
+    .answers {
+      display: block;
+    }
+  }
+</style>

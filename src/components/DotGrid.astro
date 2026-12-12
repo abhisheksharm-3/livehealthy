@@ -1,0 +1,75 @@
+---
+/**
+ * The 212 held-out survey answers as dots, with the wrong calls drawn as rings.
+ * With `scroll`, the dots fill in as the page scrolls through the section that names the `--tested` timeline.
+ */
+interface Props {
+  misses: number;
+  label: string;
+  scroll?: boolean;
+}
+const { misses, label, scroll = false } = Astro.props;
+const TOTAL = 212;
+const missAt = new Set(Array.from({ length: misses }, (_, i) => Math.round(((i + 0.5) * TOTAL) / misses) % TOTAL));
+---
+
+<svg viewBox="0 0 342 228" role="img" aria-label={label} class:list={{ scroll }}>
+  {
+    Array.from({ length: TOTAL }, (_, i) => (
+      <circle
+        cx={9 + (i % 18) * 19}
+        cy={9 + Math.floor(i / 18) * 19}
+        r="6"
+        class={missAt.has(i) ? 'miss' : 'hit'}
+        style={scroll ? `--i:${i}` : undefined}
+      />
+    ))
+  }
+</svg>
+
+<style>
+  svg {
+    width: 100%;
+    height: auto;
+  }
+  .hit {
+    fill: var(--dot);
+    opacity: 0.75;
+  }
+  .miss {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.5;
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .scroll circle {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --tested;
+      }
+      .scroll .hit {
+        animation-name: lh-dot-in;
+        animation-range: contain calc(4% + var(--i) * 0.3%) contain calc(7% + var(--i) * 0.3%);
+      }
+      .scroll .miss {
+        animation-name: lh-ring-in;
+        animation-range: contain 74% contain 86%;
+      }
+    }
+  }
+  @keyframes lh-dot-in {
+    from {
+      opacity: 0.08;
+      transform: scale(0.3);
+    }
+  }
+  @keyframes lh-ring-in {
+    from {
+      opacity: 0;
+      transform: scale(2.4);
+    }
+  }
+</style>

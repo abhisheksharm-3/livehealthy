@@ -1,0 +1,23 @@
+{
+  "name": "livehealthy",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "export-model": "uv run model/export.py"
+  },
+  "dependencies": {
+    "astro": "^7.5.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^24.19.5",
+    "typescript": "^6.0.0"
+  },
+  "engines": {
+    "node": ">=22.23"
+  }
+}

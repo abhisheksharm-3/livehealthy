@@ -1,0 +1,146 @@
+---
+/**
+ * Site header, pinned to the top. Clear over the hero, it takes a solid navy surface and an edge
+ * once the page scrolls, driven by a CSS scroll timeline.
+ */
+import Mark from './Mark.astro';
+
+interface Props {
+  current?: 'home' | 'check' | 'model' | undefined;
+}
+const { current = 'home' } = Astro.props;
+---
+
+<header class="site-header no-print">
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-label="LiveHealthy home"><Mark size={26} /><span class="display">LiveHealthy</span></a>
+    <nav aria-label="Main">
+      <a class="link" href="/check" aria-current={current === 'check' ? 'page' : undefined}>Check</a>
+      <a class="link" href="/model" aria-current={current === 'model' ? 'page' : undefined}>Model</a>
+      {
+        current !== 'check' && (
+          <a class="btn btn-primary btn-small cta" href="/check">
+            Start the check
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </a>
+        )
+      }
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    isolation: isolate;
+  }
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--bg);
+    box-shadow: 0 1px 0 var(--line);
+    opacity: 1;
+  }
+  .bar {
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+  }
+  .brand .display {
+    font-size: 27px;
+    line-height: 1;
+    letter-spacing: 0;
+  }
+  .brand:hover {
+    color: var(--ink);
+  }
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    font-size: 15px;
+  }
+  .link {
+    position: relative;
+    padding-block: 6px;
+    color: var(--ink-2);
+    text-decoration: none;
+    transition: color 150ms var(--ease);
+  }
+  .link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1.5px;
+    border-radius: 1px;
+    background: var(--ink);
+    transform: scaleX(0);
+    transition: transform 200ms var(--ease);
+  }
+  .link:hover {
+    color: var(--ink);
+  }
+  .link:hover::after {
+    transform: scaleX(1);
+  }
+  .link[aria-current='page'] {
+    color: var(--ink);
+  }
+  .link[aria-current='page']::after {
+    background: var(--accent);
+    transform: scaleX(1);
+  }
+  .cta {
+    gap: 8px;
+    height: 38px;
+    padding: 0 16px;
+    font-size: 14px;
+  }
+  .cta svg {
+    transition: transform 150ms var(--ease);
+  }
+  .cta:hover svg {
+    transform: translateX(3px);
+  }
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .site-header::before {
+        animation-name: lh-header-surface;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-range: 0 120px;
+      }
+      header.site-header::before {
+        animation-timeline: scroll(root);
+      }
+    }
+  }
+  @keyframes lh-header-surface {
+    from {
+      opacity: 0;
+    }
+  }
+  @media (max-width: 480px) {
+    nav {
+      gap: 18px;
+    }
+    .cta {
+      display: none;
+    }
+  }
+</style>
