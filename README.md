@@ -57,3 +57,13 @@ All six of the model's misses are one category away from the right answer.
 - World figures: [WHO, Obesity and overweight fact sheet](https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight), October 2026.
 - Footer illustration: "Ultramarine 03" from [Backgrounds Supply](https://backgrounds.supply), free for commercial use, recoloured to the site palette.
 - Built by [Abhishek Sharma](https://github.com/abhisheksharm-3) in 2024 and rebuilt in 2026. The project is finished and parked.
+
+## History
+
+| When | What changed |
+| --- | --- |
+| April 2024 | Trained the random forest in a Kaggle notebook and built the first site in about a week: a React and Vite frontend, with a Flask API that ran the model on each request. |
+| May 2024 | Added social preview images, clearer validation messages, a new footer and a reworked About page. |
+| September 2024 | Added a `/health` route to the Flask API. |
+| January 2026 | Refactored both apps: Flask blueprints, input schemas and rate limiting on the API; typed services, form validation and PDF export on the frontend. |
+| December 2026 | Rebuilt as a static Astro site. The forest moved into the browser, the Flask backend was retired, and accuracy was restated as 97.2% on held-out rows instead of 99% on training rows. The project was parked. |
