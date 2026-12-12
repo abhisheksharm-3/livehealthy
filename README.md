@@ -56,13 +56,13 @@ All six of the model's misses are one category away from the right answer.
 - Survey data: Palechor and de la Hoz Manotas, [Estimation of obesity levels based on eating habits and physical condition](https://archive.ics.uci.edu/dataset/544/estimation+of+obesity+levels+based+on+eating+habits+and+physical+condition), UCI Machine Learning Repository, CC BY 4.0.
 - World figures: [WHO, Obesity and overweight fact sheet](https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight), October 2026.
 - Footer illustration: "Ultramarine 03" from [Backgrounds Supply](https://backgrounds.supply), free for commercial use, recoloured to the site palette.
-- Built by [Abhishek Sharma](https://github.com/abhisheksharm-3) in 2024 and rebuilt in 2026. The project is finished and parked.
+- Built by [Abhishek Sharma](https://github.com/abhisheksharm-3) in 2024 as Data Mining and Analysis lab coursework, and rebuilt in 2026. The project is finished and parked.
 
 ## History
 
 | When | What changed |
 | --- | --- |
-| April 2024 | Trained the random forest in a Kaggle notebook and built the first site in about a week: a React and Vite frontend, with a Flask API that ran the model on each request. |
+| April 2024 | Built as lab coursework for Data Mining and Analysis in the fifth semester of a B.E. in Computer Science and Engineering. Trained the random forest in a Kaggle notebook and built the first site in about a week: a React and Vite frontend, with a Flask API that ran the model on each request. |
 | May 2024 | Added social preview images, clearer validation messages, a new footer and a reworked About page. |
 | September 2024 | Added a `/health` route to the Flask API. |
 | January 2026 | Refactored both apps: Flask blueprints, input schemas and rate limiting on the API; typed services, form validation and PDF export on the frontend. |
