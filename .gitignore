@@ -3,6 +3,5 @@ dist/
 .astro/
 .DS_Store
 .polaris/
-.vercel/
 .vercel
 .env*

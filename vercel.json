@@ -1,3 +1,8 @@
 {
-  "cleanUrls": true
+  "cleanUrls": true,
+  "redirects": [
+    { "source": "/analyse", "destination": "/check", "permanent": true },
+    { "source": "/about", "destination": "/model", "permanent": true },
+    { "source": "/stats", "destination": "/", "permanent": true }
+  ]
 }

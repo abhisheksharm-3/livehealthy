@@ -5,11 +5,6 @@ export default defineConfig({
   site: 'https://livehealthy.vercel.app',
   trailingSlash: 'never',
   build: { format: 'file' },
-  redirects: {
-    '/analyse': '/check',
-    '/about': '/model',
-    '/stats': '/',
-  },
   fonts: [
     {
       provider: fontProviders.google(),
