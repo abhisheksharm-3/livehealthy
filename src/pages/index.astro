@@ -1,0 +1,635 @@
+---
+/**
+ * Home: where a person's weight sits among 2,111 surveyed people, how a check works, and how often it is right.
+ * The motion is driven by CSS scroll timelines only; without support, or with reduced motion, every section is static.
+ */
+import DotGrid from '../components/DotGrid.astro';
+import Gauge from '../components/Gauge.astro';
+import SurveyChart from '../components/SurveyChart.astro';
+import Trees from '../components/Trees.astro';
+import Base from '../layouts/Base.astro';
+
+const densityLegend = [
+  ['1 to 2 people', 1],
+  ['3 to 5', 2],
+  ['6 to 11', 3],
+  ['12 or more', 4],
+] as const;
+---
+
+<Base
+  title="LiveHealthy: your weight among 2,111 people"
+  description="Answer 16 questions about your body and habits. A random forest trained on a Latin American survey names your weight category, right in your browser."
+  current="home"
+>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-pin scan">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <h1 id="hero-title">Your weight among <span class="hl">2,111 people</span></h1>
+          <p class="lede">Answer 16 questions about your body and habits. A model trained on a Latin American survey names your category, right in your browser.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="/check">Start the check</a>
+            <a class="btn btn-secondary" href="/model">How the model works</a>
+          </div>
+          <p class="note">Nothing you type leaves this page. There is no server to send it to.</p>
+        </div>
+        <div class="hero-map">
+          <SurveyChart mode="density" label="A pixel density map of 2,111 survey respondents by height and weight. Most sit between the BMI 25 and 40 lines." />
+        </div>
+      </div>
+      <div class="wrap hero-key">
+        <span>Each square is a band of height and weight; brighter squares hold more people. Dashed lines mark BMI.</span>
+        <ul class="legend">
+          {densityLegend.map(([label, level]) => <li><span class={`swatch l${level}`} />{label}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="how" aria-labelledby="how-title">
+    <div class="wrap how-stage">
+      <div class="how-copy">
+        <h2 id="how-title">How a check works</h2>
+        <ol>
+          <li class="t1"><strong>You answer 16 questions</strong><span>Dials for numbers, taps for the rest, in five short steps.</span></li>
+          <li class="t2"><strong>46 decision trees vote</strong><span>Each tree reads your answers and picks one category.</span></li>
+          <li class="t3"><strong>You see where you sit</strong><span>Your category on the full scale, and the answers that would move it.</span></li>
+        </ol>
+      </div>
+      <div class="stage">
+        <div class="layer l1 scan">
+          <p class="question display">How often do you eat vegetables with meals?</p>
+          <div class="pills" aria-hidden="true"><span>Never</span><span class="on">Sometimes</span><span>Always</span></div>
+          <p class="quiet">Numbers like weight get a dial you can drag, or type into.</p>
+        </div>
+        <div class="layer l2 scan">
+          <Trees lit={30} scroll label="46 trees; 30 vote overweight level II for an example set of answers" />
+          <p class="quiet"><span class="figure">30</span> of 46 trees vote overweight level II for an example set of answers</p>
+        </div>
+        <div class="layer l3 scan">
+          <Gauge votes={[1, 8, 5, 30, 1, 1, 0]} mine={3} scroll label="A gauge of seven categories with the needle on overweight level II" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tested" aria-labelledby="tested-title">
+    <div class="wrap tested-pin">
+      <div class="split-head">
+        <h2 id="tested-title">Tested on 212 people it never saw</h2>
+        <p>Each dot is one held-out survey answer. A ring is a wrong call. The same 212 people, scored two ways.</p>
+      </div>
+      <div class="grids">
+        <figure>
+          <DotGrid misses={6} scroll label="206 correct, 6 wrong" />
+          <figcaption><span class="figure big"><span class="count model" data-n="206">206</span><span class="of"> / 212</span></span>This model, 97.2%</figcaption>
+        </figure>
+        <figure>
+          <DotGrid misses={16} scroll label="196 correct, 16 wrong" />
+          <figcaption><span class="figure big"><span class="count bmi" data-n="196">196</span><span class="of"> / 212</span></span>BMI cutoffs alone, 92.5%</figcaption>
+        </figure>
+      </div>
+      <div class="tested-foot">
+        <p>All six of the model’s misses landed one category from the right answer.</p>
+        <a href="/model">Read what the model can and can’t tell you</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap world" aria-labelledby="world-title">
+    <div class="people" role="img" aria-label="35 figures, 5 of them highlighted: one in seven">
+      {
+        Array.from({ length: 35 }, (_, i) => (
+          <svg viewBox="0 0 16 30" aria-hidden="true" class:list={{ lit: i % 7 === 3 }} style={`--i:${i}`}>
+            <circle cx="8" cy="5" r="4" />
+            <path d="M2 29v-10a6 6 0 0 1 12 0v10z" />
+          </svg>
+        ))
+      }
+    </div>
+    <div class="world-copy">
+      <h2 id="world-title">1 in 7 people worldwide lived with obesity in 2024</h2>
+      <dl>
+        <div><dt class="figure">2.6 bn</dt><dd>adults overweight</dd></div>
+        <div><dt class="figure">940 m</dt><dd>of them with obesity</dd></div>
+        <div><dt class="figure">2×</dt><dd>adult obesity since 1990</dd></div>
+      </dl>
+      <p class="quiet">Source: <a href="https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight">WHO, Obesity and overweight fact sheet</a>, October 2026</p>
+    </div>
+  </section>
+
+  <section class="scan cta">
+    <div class="wrap cta-row">
+      <h2>Two minutes, 16 questions, and the answer stays on your device</h2>
+      <a class="btn btn-primary" href="/check">Start the check</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    overflow: clip;
+  }
+  .hero-pin {
+    position: relative;
+    height: calc(100dvh - var(--header));
+    min-height: 620px;
+    overflow: clip;
+    contain: paint;
+  }
+  .hero-grid {
+    height: 100%;
+    padding-bottom: 56px;
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+    gap: 40px;
+    align-items: center;
+  }
+  .hero-map {
+    height: min(100%, 620px);
+    opacity: 0.95;
+  }
+  .hero-map :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+  .hero-copy {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  h1 {
+    font-size: clamp(44px, 4.6vw, 66px);
+    line-height: 1.02;
+  }
+  .lede {
+    font-size: 19px;
+    line-height: 29px;
+    color: var(--ink-2);
+    max-width: 30rem;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .note,
+  .quiet {
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--mute);
+  }
+  .hero-key {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 28px;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 24px;
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+  .legend {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+  }
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .swatch {
+    background: var(--dot);
+  }
+  .swatch.l1 { width: 6px; height: 6px; opacity: 0.44; }
+  .swatch.l2 { width: 8px; height: 8px; opacity: 0.63; }
+  .swatch.l3 { width: 10px; height: 10px; opacity: 0.82; }
+  .swatch.l4 { width: 12px; height: 12px; }
+
+  .how {
+  }
+  .how-stage {
+    padding-block: 72px;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 56px;
+    align-items: center;
+  }
+  .how-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+  h2 {
+    font-size: clamp(36px, 4.4vw, 52px);
+    line-height: 1.05;
+  }
+  .how ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .how li {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-left: 20px;
+    border-left: 2px solid var(--line);
+  }
+  .how li strong {
+    font-size: 20px;
+    font-weight: 500;
+  }
+  .how li span {
+    font-size: 15px;
+    line-height: 23px;
+    color: var(--ink-2);
+  }
+  .stage {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    perspective: 1200px;
+  }
+  .layer {
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 24px;
+    background-color: var(--bg);
+  }
+  .question {
+    font-size: 30px;
+    line-height: 1.1;
+  }
+  .pills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .pills span {
+    height: 44px;
+    padding: 0 20px;
+    display: inline-flex;
+    align-items: center;
+    border-radius: 22px;
+    border: 1px solid var(--line);
+    color: var(--ink-2);
+    font-size: 15px;
+  }
+  .pills .on {
+    background: var(--ink);
+    color: var(--on-ink);
+    font-weight: 500;
+  }
+
+  .tested {
+    background: var(--card);
+  }
+  .tested-pin {
+    padding-block: 96px;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+  .split-head {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 56px;
+    align-items: end;
+  }
+  .split-head p {
+    font-size: 17px;
+    line-height: 27px;
+    color: var(--ink-2);
+    max-width: 520px;
+  }
+  .grids {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 56px;
+  }
+  .grids figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .grids figcaption {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    font-size: 15px;
+    color: var(--ink-2);
+  }
+  .big {
+    font-size: 44px;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .of {
+    font-size: 22px;
+    color: var(--mute);
+  }
+  .tested-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding-top: 24px;
+    color: var(--ink-2);
+  }
+  .tested-foot a {
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .world {
+    padding-block: 112px;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 72px;
+    align-items: center;
+  }
+  .people {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 14px 10px;
+  }
+  .people svg {
+    width: 100%;
+    height: auto;
+    fill: var(--dot);
+    opacity: 0.22;
+  }
+  .people .lit {
+    opacity: 1;
+  }
+  .world-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+  .world-copy h2 {
+    font-size: clamp(40px, 5vw, 60px);
+    line-height: 1.02;
+  }
+  dl {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+  dl div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  dt {
+    font-size: 30px;
+    line-height: 1;
+  }
+  dd {
+    margin: 0;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--ink-2);
+  }
+
+  .cta {
+  }
+  .cta-row {
+    padding-block: 96px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 32px;
+  }
+  .cta h2 {
+    font-size: clamp(32px, 3.6vw, 44px);
+    line-height: 1.08;
+    max-width: 720px;
+  }
+
+  @property --count {
+    syntax: '<integer>';
+    inherits: false;
+    initial-value: 0;
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .hero {
+        height: calc(200dvh - var(--header));
+        view-timeline-name: --hero;
+      }
+      .hero-pin {
+        position: sticky;
+        top: var(--header);
+      }
+      .hero-map,
+      .hero-copy,
+      .hero-key {
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --hero;
+        animation-range: contain 0% contain 100%;
+      }
+      .hero-map {
+        transform-origin: 58% 62%;
+        animation-name: lh-dive;
+      }
+      .hero-copy {
+        animation-name: lh-lift;
+      }
+      .hero-key {
+        animation-name: lh-fade-out;
+      }
+
+      .how {
+        height: 2400px;
+        view-timeline-name: --how;
+      }
+      .how-stage {
+        position: sticky;
+        top: var(--header);
+        min-height: calc(100dvh - var(--header));
+      }
+      .stage {
+        display: block;
+        position: relative;
+        height: 460px;
+      }
+      .layer,
+      .t1,
+      .t2,
+      .t3 {
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --how;
+        animation-range: contain 0% contain 100%;
+      }
+      .layer {
+        position: absolute;
+        inset: 0;
+        transform-origin: 50% 0%;
+      }
+      .l1 { animation-name: lh-l1; }
+      .l2 { animation-name: lh-l2; }
+      .l3 { animation-name: lh-l3; }
+      .t1 { animation-name: lh-t1; }
+      .t2 { animation-name: lh-t2; }
+      .t3 { animation-name: lh-t3; }
+
+      .tested {
+        height: 2200px;
+        view-timeline-name: --tested;
+      }
+      .tested-pin {
+        position: sticky;
+        top: var(--header);
+        min-height: calc(100dvh - var(--header));
+        justify-content: center;
+        padding-block: 48px;
+      }
+      .count {
+        animation-name: lh-count;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        counter-reset: n var(--count);
+        font-size: 0;
+      }
+      .tested .count {
+        animation-timeline: --tested;
+      }
+      .count::after {
+        content: counter(n);
+        font-size: 44px;
+      }
+      .count.model {
+        --to: 206;
+        animation-range: contain 4% contain 68%;
+      }
+      .count.bmi {
+        --to: 196;
+        animation-range: contain 4% contain 68%;
+      }
+
+      .people svg {
+        animation-name: lh-person;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-range: entry calc(var(--i) * 1.6%) cover 40%;
+      }
+      .world .people svg {
+        animation-timeline: view();
+      }
+      .people .lit {
+        animation-name: lh-person-lit;
+      }
+    }
+  }
+
+  @keyframes lh-dive {
+    0% { transform: none; opacity: 0.9; }
+    100% { transform: scale(2.6) translateX(-6%); opacity: 0.35; }
+  }
+  @keyframes lh-lift {
+    0% { transform: none; opacity: 1; }
+    45%, 100% { transform: translateY(-96px); opacity: 0; }
+  }
+  @keyframes lh-fade-out {
+    0% { opacity: 1; }
+    25%, 100% { opacity: 0; }
+  }
+  @keyframes lh-l1 {
+    0%, 22% { opacity: 1; transform: none; }
+    34%, 100% { opacity: 0; transform: rotateX(70deg) translateY(-60px) scale(0.9); }
+  }
+  @keyframes lh-l2 {
+    0%, 24% { opacity: 0; transform: rotateX(-50deg) translateY(80px) scale(0.92); }
+    36%, 60% { opacity: 1; transform: none; }
+    70%, 100% { opacity: 0; transform: rotateX(70deg) translateY(-60px) scale(0.9); }
+  }
+  @keyframes lh-l3 {
+    0%, 60% { opacity: 0; transform: rotateX(-50deg) translateY(80px) scale(0.92); }
+    70%, 100% { opacity: 1; transform: none; }
+  }
+  @keyframes lh-t1 {
+    0%, 28% { opacity: 1; }
+    36%, 100% { opacity: 0.7; }
+  }
+  @keyframes lh-t2 {
+    0%, 28% { opacity: 0.7; }
+    36%, 64% { opacity: 1; }
+    70%, 100% { opacity: 0.7; }
+  }
+  @keyframes lh-t3 {
+    0%, 64% { opacity: 0.7; }
+    72%, 100% { opacity: 1; }
+  }
+  @keyframes lh-count {
+    from { --count: 0; }
+    to { --count: var(--to); }
+  }
+  @keyframes lh-person {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 0.22; transform: none; }
+  }
+  @keyframes lh-person-lit {
+    from { opacity: 0; transform: translateY(16px) scale(0.6); }
+    60% { opacity: 1; transform: scale(1.15); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @media (max-width: 860px) {
+    .how-stage,
+    .split-head,
+    .grids,
+    .world {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .hero-pin {
+      height: auto;
+    }
+    .hero-grid {
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: 40px 32px;
+    }
+    .hero-map {
+      height: auto;
+    }
+    .hero-key {
+      display: none;
+    }
+    .layer {
+      padding: 24px;
+    }
+    .world {
+      padding-block: 72px;
+    }
+    .people {
+      max-width: 320px;
+    }
+  }
+</style>

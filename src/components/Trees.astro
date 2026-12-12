@@ -1,0 +1,58 @@
+---
+/**
+ * The forest's 46 trees as glyphs in two rows. The first `lit` trees are bright.
+ */
+interface Props {
+  lit: number;
+  label: string;
+  scroll?: boolean;
+}
+const { lit, label, scroll = false } = Astro.props;
+---
+
+<div class:list={['trees', { scroll }]} role="img" aria-label={label}>
+  {
+    Array.from({ length: 46 }, (_, i) => (
+      <svg viewBox="0 0 14 20" aria-hidden="true" class:list={{ lit: i < lit }} style={scroll && i < lit ? `--i:${i}` : undefined}>
+        <path d="M7 1 L13 12 H1 Z" />
+        <path d="M6 12h2v6H6z" />
+      </svg>
+    ))
+  }
+</div>
+
+<style>
+  .trees {
+    display: grid;
+    grid-template-columns: repeat(23, minmax(0, 1fr));
+    gap: 10px 5px;
+  }
+  svg {
+    width: 100%;
+    height: auto;
+    fill: var(--dot);
+    opacity: 0.16;
+  }
+  .lit {
+    opacity: 1;
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .scroll .lit {
+        animation-name: lh-vote;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-range: contain calc(36% + var(--i) * 0.8%) contain calc(38% + var(--i) * 0.8%);
+      }
+      .trees.scroll .lit {
+        animation-timeline: --how;
+      }
+    }
+  }
+  @keyframes lh-vote {
+    from {
+      opacity: 0.16;
+      transform: translateY(10px) scale(0.55);
+    }
+  }
+</style>

@@ -1,0 +1,107 @@
+---
+/**
+ * The 2,111 survey answers by height and weight, with BMI lines. Drawn at build time, so it ships no script.
+ * "density" groups people into lit squares; "points" draws each person, faint, under a marker for you.
+ */
+import survey from '../data/survey.json';
+import { bmiLines, densityCells, ticks, xOf, yOf, type SurveyPoint } from '../lib/charts';
+
+interface Props {
+  mode: 'density' | 'points';
+  label: string;
+  fill?: boolean;
+}
+const { mode, label, fill = false } = Astro.props;
+const points: SurveyPoint[] = survey.map(([cm = 0, kg = 0, rank = 0]) => [cm, kg, rank] as const);
+const cells = mode === 'density' ? densityCells(points) : [];
+const lines = bmiLines();
+---
+
+<svg viewBox="0 0 680 440" role="img" aria-label={label} class:list={['survey', mode, { fill }]} preserveAspectRatio={fill ? 'xMidYMid slice' : 'xMidYMid meet'}>
+  {ticks.gridX.map((x) => <line x1={x} y1="16" x2={x} y2="400" class="grid" />)}
+  {ticks.gridY.map((y) => <line x1="48" y1={y} x2="620" y2={y} class="grid" />)}
+  {
+    mode === 'density'
+      ? cells.map((c) => (
+          <rect
+            x={c.x.toFixed(1)}
+            y={c.y.toFixed(1)}
+            width={c.size}
+            height={c.size}
+            class={`cell l${c.level}`}
+            style={`animation-delay:${c.col * 14}ms`}
+          />
+        ))
+      : points.map(([cm, kg, rank]) => (
+          <circle cx={xOf(cm).toFixed(1)} cy={yOf(kg).toFixed(1)} r={(1.4 + rank * 0.25).toFixed(2)} class={`person r${rank}`} />
+        ))
+  }
+  {
+    lines.map((l) => (
+      <>
+        <path d={l.d} class="bmi" />
+        <text x="626" y={l.labelY.toFixed(1)} class="tick">{l.bmi}</text>
+      </>
+    ))
+  }
+  {ticks.x.map((t) => <text x={t.x} y="420" text-anchor="middle" class="tick">{t.cm}</text>)}
+  {ticks.y.map((t) => <text x="40" y={t.y} text-anchor="end" class="tick">{t.kg}</text>)}
+  <text x="620" y="438" text-anchor="end" class="tick">height, cm</text>
+  <text x="48" y="10" class="tick">weight, kg</text>
+  <slot />
+</svg>
+
+<style>
+  .survey {
+    width: 100%;
+    height: auto;
+  }
+  .survey.fill {
+    height: 100%;
+  }
+  .grid {
+    stroke: var(--grid);
+  }
+  .bmi {
+    fill: none;
+    stroke: var(--ink-2);
+    stroke-dasharray: 3 4;
+    opacity: 0.6;
+  }
+  .tick {
+    fill: var(--mute);
+    font: 500 11px var(--font-figures);
+  }
+  .l1 {
+    --lit: 0.44;
+  }
+  .l2 {
+    --lit: 0.63;
+  }
+  .l3 {
+    --lit: 0.82;
+  }
+  .l4 {
+    --lit: 1;
+  }
+  .cell {
+    fill: var(--dot);
+    opacity: var(--lit);
+    animation: lh-develop 700ms var(--ease) both;
+  }
+  .person {
+    fill: var(--dot);
+  }
+  .r0 { opacity: 0.15; }
+  .r1 { opacity: 0.22; }
+  .r2 { opacity: 0.29; }
+  .r3 { opacity: 0.36; }
+  .r4 { opacity: 0.43; }
+  .r5 { opacity: 0.5; }
+  .r6 { opacity: 0.57; }
+  @keyframes lh-develop {
+    from {
+      opacity: 0.08;
+    }
+  }
+</style>

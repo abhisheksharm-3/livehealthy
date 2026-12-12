@@ -1,0 +1,614 @@
+---
+/**
+ * How the model works: the data it learned from, how it decides, what it weighs, how often it is right, and its limits.
+ */
+import DotGrid from '../components/DotGrid.astro';
+import Trees from '../components/Trees.astro';
+import Base from '../layouts/Base.astro';
+
+const rows = [
+  ['Insufficient weight', 272],
+  ['Normal weight', 287],
+  ['Overweight level I', 290],
+  ['Overweight level II', 290],
+  ['Obesity type I', 351],
+  ['Obesity type II', 297],
+  ['Obesity type III', 324],
+] as const;
+const weights = [
+  ['Weight', 40.3],
+  ['Vegetables', 9.7],
+  ['Height', 8.3],
+  ['Age', 8.1],
+  ['Sex', 6.5],
+  ['Main meals', 4.3],
+  ['Screen time', 4.1],
+  ['Exercise', 3.4],
+  ['Family history', 3.2],
+  ['Water', 3.1],
+  ['Snacks', 3.0],
+  ['Alcohol', 2.6],
+  ['Transport', 1.4],
+  ['High-calorie food', 1.3],
+  ['Calorie counting', 0.4],
+  ['Smoking', 0.2],
+] as const;
+const limits = [
+  ['The categories come mostly from BMI', 'The survey labelled people largely by height and weight, so the model leans on those more than on any habit.'],
+  ['Most rows are generated', 'They follow real answers’ patterns, but no person gave them.'],
+  ['It can’t see your body', 'No muscle, waist size, blood tests or medical history.'],
+  ['Three countries, ages 14 to 61', 'It may read people outside that group less well.'],
+  ['It names a category', 'It does not diagnose anything. A doctor does that.'],
+] as const;
+const isReal = (i: number) => (i * 7919 + 13) % 100 < 23;
+---
+
+<Base
+  title="How the LiveHealthy model works"
+  description="One random forest of 46 trees, trained on 2,111 survey answers. What it learned from, what it weighs, how often it is right, and where it stops."
+  current="model"
+>
+  <div class="scan band wall">
+    <section class="wrap intro">
+      <div class="intro-copy">
+        <h1>How the model works</h1>
+        <p class="lede">One random forest, trained in 2024 and frozen since. Here is what it learned from, how it decides, how often it is right and where it stops.</p>
+      </div>
+      <figure>
+        <svg viewBox="0 0 610 350" role="img" aria-label="2,111 dots, about a quarter bright for real survey answers and the rest dim for generated rows">
+          {Array.from({ length: 2111 }, (_, i) => <circle cx={5 + (i % 61) * 10} cy={5 + Math.floor(i / 61) * 10} r="3.3" class:list={{ real: isReal(i) }} style={isReal(i) ? `--p:${(i / 2111).toFixed(3)}` : undefined} />)}
+        </svg>
+        <figcaption>
+          <span><i class="key" /><span><span class="pct">23</span>% answered by a person</span></span>
+          <span><i class="key dim" />77% generated with SMOTE</span>
+          <span class="figure quiet">2,111 rows</span>
+        </figcaption>
+      </figure>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <section class="row" aria-labelledby="data">
+      <div class="copy">
+        <h2 id="data">The data</h2>
+        <p>Survey answers from people aged 14 to 61 in Mexico, Peru and Colombia, published by the UCI Machine Learning Repository. The generated rows even out the seven categories, so no category drowns out another.</p>
+      </div>
+      <div class="bars">
+        {
+          rows.map(([name, n]) => (
+            <div class="bar-row">
+              <span>{name}</span>
+              <span class="track"><span class="grow" style={`width:${((n / 351) * 100).toFixed(1)}%`} /></span>
+              <span class="figure">{n}</span>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <div class="forest-pin">
+    <section class="row" aria-labelledby="forest">
+      <div class="copy">
+        <h2 id="forest">46 trees, one vote each</h2>
+        <p>Each tree learned from its own random draw of 1,899 training rows and asks up to 15 yes-or-no questions of your answers. Its last answer is its vote. The category with the most votes is your result.</p>
+        <p class="quiet">Random forest, at most 15 levels deep, entropy splits. 126 KB in your browser.</p>
+      </div>
+      <div class="panel scan">
+        <Trees lit={46} scroll label="46 tree icons" />
+        <div class="path">
+          <span>Older than 23?</span><span aria-hidden="true">→</span>
+          <span>Weight over 98.5 kg?</span><span aria-hidden="true">→</span>
+          <span>…</span><span aria-hidden="true">→</span>
+          <span class="vote">one vote</span>
+        </div>
+        <p class="quiet">The first two questions the first tree in the forest asks</p>
+      </div>
+    </section>
+    </div>
+
+    <section class="row" aria-labelledby="weighs">
+      <div class="copy">
+        <h2 id="weighs">What it weighs most</h2>
+        <p>Weight alone carries 40% of every decision. Vegetables come second. Smoking barely registers.</p>
+      </div>
+      <div class="bars thin">
+        {
+          weights.map(([name, v]) => (
+            <div class="bar-row">
+              <span>{name}</span>
+              <span class="track"><span class="grow" style={`width:${Math.max(1, (v / 40.3) * 100).toFixed(1)}%`} /></span>
+              <span class="figure quiet">{v < 1 ? `${v}%` : `${Math.round(v)}%`}</span>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <div class="acc-pin">
+    <section class="stack" aria-labelledby="accuracy">
+      <div class="split-head">
+        <h2 id="accuracy">How often it is right</h2>
+        <p>212 rows were held back from training. Each dot is one of them, and a ring is a wrong call. The gap between the two grids is what the habit questions add.</p>
+      </div>
+      <div class="pair">
+        <figure>
+          <DotGrid misses={6} scroll label="206 correct, 6 wrong" />
+          <figcaption><span class="figure big"><span class="count model">206</span><span> / 212</span></span>This model, 97.2%</figcaption>
+        </figure>
+        <figure>
+          <DotGrid misses={16} scroll label="196 correct, 16 wrong" />
+          <figcaption><span class="figure big"><span class="count bmi">196</span><span> / 212</span></span>BMI cutoffs alone, 92.5%</figcaption>
+        </figure>
+      </div>
+      <div class="pair notes">
+        <p>All six of the model’s misses landed one category from the right answer, mostly between normal weight and its neighbours.</p>
+        <p>Earlier versions of this site said 99%. That figure scored the model on rows it had trained on, so it was too high. The BMI rule uses the WHO bands, with overweight split at 27.5 into its two levels.</p>
+      </div>
+    </section>
+    </div>
+
+    <section class="stack" aria-labelledby="limits">
+      <h2 id="limits">Where it stops</h2>
+      <div class="limits">
+        {
+          limits.map(([title, body], i) => (
+            <div class:list={['limit', { wide: i === 0 }]} style={`--i:${i}`}>
+              <strong>{title}</strong>
+              <span>{body}</span>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="row" aria-labelledby="privacy">
+      <div class="copy">
+        <h2 id="privacy">Your data stays here</h2>
+        <p>The site is static files with no server behind it. Your last 10 results are kept in this browser’s storage, and Clear history removes them.</p>
+      </div>
+      <div class="flow-wrap">
+        <div class="flow">
+          <span class="quiet">your browser tab</span>
+          <div class="flow-row">
+            <span>Your 16 answers</span><i aria-hidden="true">→</i><span>46 trees, 126 KB</span><i aria-hidden="true">→</i><span>Your result</span>
+          </div>
+        </div>
+        <p class="quiet"><s>Server</s> none: nothing is sent, nothing is stored elsewhere</p>
+      </div>
+    </section>
+
+    <section class="stack sources" aria-labelledby="sources">
+      <h2 id="sources">Sources</h2>
+      <ul>
+        <li><a href="https://archive.ics.uci.edu/dataset/544/estimation+of+obesity+levels+based+on+eating+habits+and+physical+condition">UCI dataset: obesity levels from eating habits and physical condition</a>, CC BY 4.0</li>
+        <li><a href="https://www.kaggle.com/code/abhisheksan1/obesity-level-classification">Training notebook on Kaggle</a></li>
+        <li><a href="https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight">WHO fact sheet: Obesity and overweight</a></li>
+        <li><a href="https://github.com/abhisheksharm-3/livehealthy">Source code on GitHub</a></li>
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .band {
+  }
+  .intro {
+    padding-block: 72px;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 56px;
+    align-items: center;
+  }
+  .intro-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  h1 {
+    font-size: clamp(48px, 6vw, 72px);
+    line-height: 1;
+  }
+  h2 {
+    font-size: clamp(34px, 4vw, 48px);
+    line-height: 1.05;
+  }
+  .lede {
+    font-size: 19px;
+    line-height: 29px;
+    color: var(--ink-2);
+  }
+  figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  figure svg {
+    width: 100%;
+    height: auto;
+  }
+  .intro circle {
+    fill: var(--dot);
+    opacity: 0.22;
+  }
+  .intro circle.real {
+    opacity: 1;
+  }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  figcaption span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .key {
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--dot);
+  }
+  .key.dim {
+    opacity: 0.25;
+  }
+  .quiet {
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--mute);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 56px;
+    padding-block: 96px;
+    align-items: center;
+  }
+  .copy {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .copy p:not(.quiet) {
+    line-height: 26px;
+    color: var(--ink-2);
+  }
+  .bars {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .bars.thin {
+    gap: 10px;
+  }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr) 48px;
+    gap: 16px;
+    align-items: center;
+    font-size: 15px;
+  }
+  .bar-row > span:first-child {
+    color: var(--ink-2);
+  }
+  .bar-row > .figure {
+    text-align: right;
+    font-size: 13px;
+  }
+  .track {
+    height: 12px;
+    border-radius: 6px;
+    background: var(--raised);
+  }
+  .thin .track {
+    height: 8px;
+  }
+  .track span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--dot);
+    opacity: 0.85;
+  }
+  .panel {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .path {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .path span:not([aria-hidden]) {
+    padding: 8px 14px;
+    border-radius: 18px;
+    background: var(--raised);
+    color: var(--ink);
+  }
+  .path .vote {
+    background: none !important;
+    border: 1px solid var(--line);
+  }
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    padding-block: 96px;
+  }
+  .split-head {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 56px;
+    align-items: end;
+  }
+  .split-head p {
+    line-height: 26px;
+    color: var(--ink-2);
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 56px;
+  }
+  .pair figcaption {
+    align-items: baseline;
+    gap: 16px;
+    font-size: 15px;
+  }
+  .big {
+    font-size: 40px;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .big span {
+    font-size: 20px;
+    color: var(--mute);
+  }
+  .notes p {
+    font-size: 15px;
+    line-height: 23px;
+    color: var(--ink-2);
+  }
+  .limits {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .limit {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 24px;
+    border-radius: 16px;
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+  .limit.wide {
+    grid-column: span 2;
+  }
+  .limit strong {
+    font-size: 18px;
+    font-weight: 500;
+  }
+  .limit span {
+    font-size: 15px;
+    line-height: 23px;
+    color: var(--ink-2);
+  }
+  .flow-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .flow {
+    border: 1.5px dashed var(--line);
+    border-radius: 16px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .flow-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr) 24px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+    font-size: 14px;
+  }
+  .flow-row span {
+    padding: 16px 12px;
+    border-radius: 12px;
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+  .flow-row i {
+    font-style: normal;
+    color: var(--mute);
+  }
+  .sources {
+    border-bottom: 0;
+    padding-bottom: 112px;
+  }
+  .sources ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 56px;
+    font-size: 15px;
+    line-height: 22px;
+  }
+  .sources li {
+    padding-block: 14px;
+    border-top: 1px solid var(--line);
+    color: var(--mute);
+  }
+  .sources a {
+    color: var(--ink);
+  }
+  @property --count {
+    syntax: '<integer>';
+    inherits: false;
+    initial-value: 0;
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .wall {
+        height: calc(220dvh - var(--header));
+        view-timeline-name: --wall;
+      }
+      .wall .intro {
+        position: sticky;
+        top: var(--header);
+        min-height: calc(100dvh - var(--header));
+      }
+      .intro circle.real,
+      .pct,
+      .grow,
+      .limit,
+      .count {
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+      }
+      .intro circle.real {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation-name: lh-real;
+        animation-range: contain calc(8% + var(--p) * 60%) contain calc(12% + var(--p) * 60%);
+      }
+      .pct {
+        --to: 23;
+        animation-name: lh-count;
+        animation-range: contain 8% contain 72%;
+        counter-reset: n var(--count);
+        font-size: 0;
+      }
+      .pct::after {
+        content: counter(n);
+        font-size: 13px;
+      }
+      .wall .intro circle.real,
+      .wall .pct {
+        animation-timeline: --wall;
+      }
+      .forest-pin {
+        height: 1800px;
+        view-timeline-name: --how;
+      }
+      .forest-pin .row {
+        position: sticky;
+        top: var(--header);
+        min-height: calc(100dvh - var(--header));
+      }
+      .acc-pin {
+        height: 2000px;
+        view-timeline-name: --tested;
+      }
+      .acc-pin .stack {
+        position: sticky;
+        top: var(--header);
+        min-height: calc(100dvh - var(--header));
+        justify-content: center;
+        padding-block: 48px;
+      }
+      .count {
+        animation-name: lh-count;
+        animation-range: contain 4% contain 68%;
+        counter-reset: n var(--count);
+        font-size: 0;
+      }
+      .count::after {
+        content: counter(n);
+        font-size: 40px;
+      }
+      .count.model {
+        --to: 206;
+      }
+      .count.bmi {
+        --to: 196;
+      }
+      .acc-pin .count {
+        animation-timeline: --tested;
+      }
+      .grow {
+        transform-origin: left center;
+        animation-name: lh-grow;
+        animation-range: entry 10% cover 45%;
+      }
+      .bars .grow {
+        animation-timeline: view();
+      }
+      .limit {
+        animation-name: lh-rise-in;
+        animation-range: entry calc(var(--i) * 6%) cover 35%;
+      }
+      .limits .limit {
+        animation-timeline: view();
+      }
+    }
+  }
+  @keyframes lh-real {
+    from {
+      opacity: 0.22;
+      transform: scale(0.4);
+    }
+  }
+  @keyframes lh-count {
+    from {
+      --count: 0;
+    }
+    to {
+      --count: var(--to);
+    }
+  }
+  @keyframes lh-grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes lh-rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(32px);
+    }
+  }
+  @media (max-width: 860px) {
+    .intro,
+    .row,
+    .split-head,
+    .pair,
+    .limits,
+    .sources ul {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .limit.wide {
+      grid-column: auto;
+    }
+    .row,
+    .stack {
+      padding-block: 64px;
+    }
+    .bar-row {
+      grid-template-columns: 120px minmax(0, 1fr) 40px;
+      gap: 10px;
+    }
+    .flow-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .flow-row i {
+      transform: rotate(90deg);
+    }
+  }
+</style>

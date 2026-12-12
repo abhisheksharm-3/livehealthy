@@ -1,0 +1,39 @@
+---
+/**
+ * Not found: says so plainly and points back to the check.
+ */
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Page not found · LiveHealthy" description="This page does not exist. The check and the model notes are one click away.">
+  <section class="wrap missing scan">
+    <h1>This page isn’t here</h1>
+    <p>The link may be from the old site. The check and the model notes are still one click away.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="/check">Start the check</a>
+      <a class="btn btn-secondary" href="/">Go to the home page</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .missing {
+    padding-block: 120px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  h1 {
+    font-size: clamp(44px, 6vw, 64px);
+    line-height: 1.04;
+  }
+  p {
+    color: var(--ink-2);
+    max-width: 36rem;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+</style>

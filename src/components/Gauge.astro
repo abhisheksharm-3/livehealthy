@@ -1,0 +1,108 @@
+---
+/**
+ * The seven categories as a semicircle, each tree's vote as a dot, and a needle on the winning category.
+ * With `scroll`, the needle sweeps in from the left and the votes drop in along the `--how` timeline.
+ * The check page draws the same gauge with live votes from src/scripts/result-view.ts.
+ */
+import { CATEGORIES } from '../lib/categories';
+import { gaugeGeometry } from '../lib/charts';
+
+interface Props {
+  votes: number[];
+  mine: number;
+  label: string;
+  scroll?: boolean;
+}
+const { votes, mine, label, scroll = false } = Astro.props;
+const g = gaugeGeometry(votes, mine);
+const sweepFrom = -((mine + 0.5) * 180) / 7;
+---
+
+<svg viewBox="0 0 680 360" role="img" aria-label={label} class:list={['gauge', { scroll }]} style={`--from:${sweepFrom.toFixed(1)}deg`}>
+  {
+    g.bands.map((b, i) => (
+      <>
+        <path d={b.d} class:list={['band', { mine: b.mine }]} />
+        <text x={b.labelX.toFixed(1)} y={b.labelY.toFixed(1)} text-anchor="middle" class:list={['label', { mine: b.mine }]}>
+          {CATEGORIES[i]?.short}
+        </text>
+      </>
+    ))
+  }
+  {g.dots.map((d) => <circle cx={d.x.toFixed(1)} cy={d.y.toFixed(1)} r="4.6" class:list={['vote', { mine: d.mine }]} style={`--i:${d.order}`} />)}
+  <line x1={g.center.x} y1={g.center.y} x2={g.needle.x.toFixed(1)} y2={g.needle.y.toFixed(1)} class="needle" />
+  <circle cx={g.center.x} cy={g.center.y} r="9" class="hub" />
+</svg>
+
+<style>
+  .gauge {
+    width: 100%;
+    height: auto;
+  }
+  .band {
+    fill: none;
+    stroke: var(--raised);
+    stroke-width: 12;
+    stroke-linecap: round;
+  }
+  .band.mine {
+    stroke: var(--accent);
+  }
+  .label {
+    fill: var(--mute);
+    font: 400 13px var(--font-text);
+  }
+  .label.mine {
+    fill: var(--ink);
+    font-weight: 600;
+  }
+  .vote {
+    fill: var(--dot);
+  }
+  .vote.mine {
+    fill: var(--accent);
+  }
+  .needle {
+    stroke: var(--accent);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  .hub {
+    fill: var(--bg);
+    stroke: var(--accent);
+    stroke-width: 3;
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .scroll .needle,
+      .scroll .vote {
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --how;
+      }
+      .scroll .needle {
+        transform-box: view-box;
+        transform-origin: 340px 320px;
+        animation-name: lh-needle;
+        animation-range: contain 70% contain 86%;
+      }
+      .scroll .vote {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation-name: lh-vote-drop;
+        animation-range: contain calc(74% + var(--i) * 0.42%) contain calc(76% + var(--i) * 0.42%);
+      }
+    }
+  }
+  @keyframes lh-needle {
+    from {
+      transform: rotate(var(--from));
+    }
+  }
+  @keyframes lh-vote-drop {
+    from {
+      opacity: 0;
+      transform: translateY(-40px) scale(0.4);
+    }
+  }
+</style>
