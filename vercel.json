@@ -1,8 +1,8 @@
 {
   "cleanUrls": true,
   "redirects": [
-    { "source": "/analyse", "destination": "/check", "permanent": true },
-    { "source": "/about", "destination": "/model", "permanent": true },
-    { "source": "/stats", "destination": "/", "permanent": true }
+    { "source": "/analyse", "destination": "/check", "statusCode": 301 },
+    { "source": "/about", "destination": "/model", "statusCode": 301 },
+    { "source": "/stats", "destination": "/", "statusCode": 301 }
   ]
 }
